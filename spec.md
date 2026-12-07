@@ -1,6 +1,6 @@
-# Especificação do produto — Gerenciador de links
+# Especificação do produto — Gerenciar Links
 
-> Nome do projeto: **GerenciaLinks**.
+> Nome do projeto: **Gerenciar Links**.
 
 ## Objetivo
 
@@ -36,10 +36,10 @@ Cada link terá seu próprio destino. Links que apontem para a mesma URL serão 
 ### Criação e identificação
 
 - O usuário deverá informar uma URL de destino completa com protocolo `http://` ou `https://`.
-- O usuário poderá escolher um código amigável ou solicitar um código gerado automaticamente.
-- Códigos amigáveis usarão letras minúsculas, números e hífens. Letras maiúsculas informadas no cadastro ou na edição serão convertidas para minúsculas antes da verificação de disponibilidade.
+- O sistema gerará automaticamente um código único para cada link. O usuário não poderá escolher, sugerir ou alterar esse código.
+- O código gerado e o endereço curto associado permanecerão fixos durante toda a vida do link. O proprietário poderá alterar somente a URL de destino.
 - Cada código deverá ser único em todo o domínio da aplicação, independentemente do proprietário.
-- Códigos atuais, anteriores e reservados ao funcionamento da aplicação não poderão ser atribuídos a outro link.
+- Códigos associados a links existentes, códigos já reservados após exclusão e códigos reservados ao funcionamento da aplicação não poderão ser atribuídos a outro link.
 - Links diferentes poderão apontar para a mesma URL, inclusive quando pertencerem ao mesmo usuário.
 - Novos links serão criados ativos.
 - O painel exibirá o endereço curto, o destino, o estado e as datas de criação e última alteração de cada link.
@@ -52,14 +52,6 @@ Cada link terá seu próprio destino. Links que apontem para a mesma URL serão 
 - Após a confirmação de uma alteração, novos acessos deverão utilizar o destino atualizado, inclusive para visitantes que já acessaram o link anteriormente.
 - Se o novo destino for inválido ou a alteração falhar, os dados anteriores serão preservados.
 
-### Troca de código
-
-- O proprietário poderá trocar o código de um link, escolhendo outro disponível ou solicitando geração automática.
-- Antes da confirmação, o sistema avisará que o endereço anterior deixará de funcionar.
-- Após a troca, apenas o novo endereço poderá redirecionar para o destino. O estado e o destino do link serão preservados.
-- O código anterior ficará permanentemente reservado e não poderá ser reutilizado, inclusive pelo proprietário original.
-- Se o novo código for inválido, estiver indisponível ou a alteração falhar, o código e os dados anteriores serão preservados.
-
 ### Desativação e reativação
 
 - Desativar um link interromperá seu redirecionamento, preservando seus dados e sua presença no painel.
@@ -71,7 +63,7 @@ Cada link terá seu próprio destino. Links que apontem para a mesma URL serão 
 
 - A exclusão será definitiva e exigirá confirmação explícita do proprietário, com aviso de que o endereço deixará de funcionar.
 - O link excluído deixará de aparecer no gerenciamento e não poderá ser restaurado pelo produto.
-- Todos os códigos utilizados pelo link excluído continuarão permanentemente reservados.
+- O código do link excluído continuará permanentemente reservado.
 - Após a confirmação da exclusão, novos acessos não deverão redirecionar, inclusive de visitantes que já acessaram o link anteriormente.
 
 ### Exclusão de conta
@@ -100,22 +92,19 @@ Cada link terá seu próprio destino. Links que apontem para a mesma URL serão 
 | --- | --- |
 | Acessar pela primeira vez com Google | Criar uma conta ativa na aplicação, sem aprovação manual. |
 | Acessar novamente com a mesma identidade Google | Acessar a mesma conta, sem criar duplicatas. |
-| Criar um link com código automático, autenticado e com conta ativa | Receber um endereço curto único e ativo que redirecione para o destino informado. |
-| Criar um link com código amigável disponível, autenticado e com conta ativa | Receber o endereço com o código escolhido, normalizado para minúsculas. |
-| Escolher um código já usado por outro usuário | A operação ser recusada, sem alterar o link existente. |
-| Escolher um código anterior, excluído ou reservado pela aplicação | A operação ser recusada, inclusive para o antigo proprietário. |
+| Criar um link autenticado e com conta ativa | Receber um endereço curto gerado pelo sistema, único e ativo, que redirecione para o destino informado. |
+| Enviar um código escolhido pelo usuário na criação ou edição | A API rejeitar a entrada; códigos são gerados e mantidos exclusivamente pelo sistema. |
+| Gerar um código já usado, excluído ou reservado pela aplicação | O sistema gerar outro código sem alterar links existentes nem reutilizar reservas. |
 | Informar um destino inválido, um protocolo não permitido ou outro link curto do serviço | A criação ou edição ser recusada; na edição, os dados anteriores serem preservados. |
 | Tentar criar ou gerenciar links sem autenticação ou sem conta ativa | O acesso ser negado. |
 | Acessar um link ativo sem conta ou autenticação | Ser redirecionado para o destino cadastrado. |
 | Tentar consultar ou modificar um link de outro usuário | O acesso ser negado, sem expor seus dados privados ou modificar o link. |
 | Criar dois links para a mesma URL e editar o destino de apenas um | Somente o link editado passar a apontar para o novo destino. |
 | Alterar o destino de um link já compartilhado | O mesmo endereço curto levar ao novo destino, inclusive para quem já o acessou. |
-| Trocar o código após confirmar o aviso | O novo endereço funcionar conforme o estado atual; o antigo exibir indisponibilidade e não poder ser reutilizado. |
-| Tentar trocar para um código indisponível | O endereço, o estado e o destino anteriores permanecerem inalterados. |
 | Desativar um link ativo | Novos acessos exibirem indisponibilidade e o link permanecer no painel. |
 | Alterar o destino de um link desativado e reativá-lo | O endereço curto ser preservado e redirecionar para o destino atualizado. |
 | Cancelar a confirmação de exclusão | O link permanecer no gerenciamento com seus dados e estado anteriores. |
-| Confirmar a exclusão | O link sair do gerenciamento, deixar de redirecionar e seus códigos permanecerem reservados. |
+| Confirmar a exclusão | O link sair do gerenciamento, deixar de redirecionar e seu código permanecer reservado. |
 | Cancelar a confirmação de exclusão da conta | A conta e todos os links permanecerem inalterados. |
 | Confirmar a exclusão da própria conta | Os dados da conta e de seus links serem removidos, as sessões serem invalidadas e os endereços deixarem de redirecionar; apenas os códigos permanecerem reservados, sem vínculo com o antigo proprietário. |
 | Tentar usar uma sessão da conta após a exclusão | O acesso ao gerenciamento ser negado. |
@@ -131,7 +120,7 @@ Cada link terá seu próprio destino. Links que apontem para a mesma URL serão 
 - A aplicação utilizará um único domínio para os links curtos.
 - O cadastro de contas será aberto a qualquer pessoa com conta Google. A criação e o gerenciamento de links exigirão autenticação e conta ativa, com acesso restrito aos próprios links.
 - Não haverá aprovação manual de contas nem fluxos administrativos de suspensão nesta versão.
-- Códigos liberados por troca de endereço, exclusão de link ou exclusão de conta permanecerão reservados permanentemente e não poderão ser atribuídos novamente, mesmo ao proprietário original. Isso evita que endereços já compartilhados passem a apontar para um novo link.
+- Códigos gerados para links excluídos ou removidos com a conta permanecerão reservados permanentemente e não poderão ser atribuídos novamente. Os endereços curtos não podem ser alterados, evitando que endereços já compartilhados passem a apontar para outro link.
 - Não haverá analytics, expiração de links, senha por link, domínios por usuário ou compartilhamento de gerenciamento entre usuários nesta versão.
 - O ambiente inicial será local; hospedagem e backups de produção serão definidos posteriormente. Redirecionamentos deverão respeitar as alterações confirmadas, independentemente da infraestrutura.
 - A abertura de contas pelo Google não elimina o risco de uso indevido do serviço; os controles básicos estão descritos em [tech-spec.md](tech-spec.md).

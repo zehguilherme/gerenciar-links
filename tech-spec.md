@@ -1,4 +1,4 @@
-# Especificação técnica — Gerenciador de links
+# Especificação técnica — Gerenciar Links
 
 Este documento reúne as tecnologias e decisões de implementação da primeira versão. O objetivo, as regras de negócio e os cenários de aceitação estão em [spec.md](spec.md).
 
@@ -39,6 +39,9 @@ Usar versões estáveis compatíveis com essas versões principais e registrar a
 - No backend, Axios será usado quando houver chamadas HTTP próprias para outros serviços. As chamadas internas da biblioteca Google manterão seu transporte oficial, sem reimplementar OAuth com Axios.
 - Redirecionar um visitante não exigirá buscar o conteúdo da URL de destino. A resposta será um redirecionamento temporário `302` com `Cache-Control: no-store`.
 - Códigos automáticos serão gerados com `node:crypto`, sem biblioteca adicional apenas para geração.
+- A API de links aceitará somente a URL de destino para criação e edição. O código será gerado exclusivamente no backend durante a criação, persistido junto com o link e devolvido como parte do endereço curto. Campos de código enviados pelo cliente serão rejeitados. A API de edição não terá operação para alterar o código.
+- Reservar o código gerado e criar o link ocorrerão na mesma transação. Uma restrição única global no PostgreSQL protegerá contra colisões concorrentes. Em caso de colisão, gerar outro código e tentar novamente; se não for possível gerar ou persistir um código único, desfazer a criação e retornar erro sem deixar link ou reserva parcial.
+- O código associado ao link não muda. A edição atualiza somente o destino e preserva código, endereço curto e estado.
 
 ### Login Google
 
@@ -92,7 +95,7 @@ Referência: [OpenAPI Specification e ferramentas Swagger](https://swagger.io/sp
 - **Frontend:** Jest com `next/jest`, `jest-environment-jsdom`, React Testing Library, DOM Testing Library, `jest-dom` e `user-event`. Cobrir formulários, mensagens de erro, carregamento, confirmações, cancelamentos e sessão expirada; simular respostas Axios com mocks do Jest.
 - **Backend:** Jest em ambiente Node, com execução ESM e TypeScript compilado antes dos testes; Supertest para endpoints e PostgreSQL separado para testes de integração, com as mesmas migrations do desenvolvimento.
 - **Autenticação:** simular o Google nos testes automatizados e validar o login real manualmente. Cobrir criação e identificação recorrente da conta, identidade inválida, `state` ou `nonce` incorreto, JWT inválido ou expirado, algoritmo inesperado, emissor ou audiência incorretos, campos obrigatórios ausentes ou inválidos, sessão revogada e conta excluída.
-- **Regras e persistência:** cobrir isolamento entre usuários, concorrência por códigos, preservação de códigos antigos, atualização de destino, desativação e exclusão transacional da conta, incluindo rollback em caso de falha.
+- **Regras e persistência:** cobrir isolamento entre usuários, colisões concorrentes na geração de códigos, rejeição de códigos enviados pelo cliente, imutabilidade do código após a criação, preservação do código ao editar o destino, reserva permanente após exclusão de links e contas, desativação e rollback da exclusão transacional da conta.
 - **Contrato HTTP:** verificar a disponibilidade da documentação e a correspondência entre os contratos documentados e as respostas testadas.
 - **Limites:** Testing Library será usada na interface; Supertest atenderá ao backend. Server Components assíncronos e fluxos completos serão verificados manualmente nesta versão, devido à limitação atual do Jest para esses componentes. Não haverá testes E2E automatizados inicialmente.
 

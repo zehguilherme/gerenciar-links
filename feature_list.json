@@ -1,7 +1,7 @@
 {
-  "project": "url-shortening",
+  "project": "Gerenciar Links",
   "project_type": "fullstack",
-  "last_updated": "2026-11-17",
+  "last_updated": "2026-12-07",
   "rules": {
     "single_active_feature": true,
     "passing_requires_evidence": true,
@@ -19,14 +19,24 @@
       "type": "ui",
       "area": "scaffold",
       "category": "functional",
-      "description": "The frontend is an independent Next.js App Router npm project whose home page renders the Gerencia Links heading.",
+      "description": "The frontend is an independent Next.js App Router npm project whose home page renders the Gerenciar Links heading.",
       "steps": [
         "Install npm dependencies from frontend/ and verify its node_modules is local to that project.",
         "Run frontend lint, typecheck, and production build checks.",
-        "Open the root route and verify its h1 reads Gerencia Links."
+        "Open the root route and verify its h1 reads Gerenciar Links."
       ],
       "passes": true,
-      "evidence": "Frontend-local npm install completed with frontend/node_modules and frontend/package-lock.json; repository-root node_modules is absent. ./init.sh passed harness validation, ESLint, tsc --noEmit, and next build; Playwright snapshot of http://localhost:3000/ showed heading 'Gerencia Links' at level 1, with no console errors or warnings."
+      "evidence": "Frontend-local npm install completed with frontend/node_modules and frontend/package-lock.json; repository-root node_modules is absent. ./init.sh passed harness validation, ESLint, tsc --noEmit, and next build; Playwright snapshot of http://localhost:3000/ showed heading 'Gerenciar Links' at level 1, with no console errors or warnings."
+    },
+    {
+      "id": "data-001",
+      "type": "planning",
+      "area": "database",
+      "title": "Database modeling before backend work",
+      "behavior": "Define and review the PostgreSQL data model, draw it in database-model.excalidraw, document the model and decisions in database-model.md with a link to the drawing, and complete both before scaffolding or implementing the backend.",
+      "verification": "Record the approved ER model in database-model.excalidraw and database-model.md, ensure the documentation links to the drawing, and map each persistence and security requirement to schema constraints or documented transactional behavior; backend work may start only after this evidence is recorded.",
+      "status": "not_started",
+      "evidence": ""
     },
     {
       "id": "api-001",
@@ -53,8 +63,8 @@
       "type": "api",
       "area": "codes",
       "title": "Unique codes and permanent reservation",
-      "behavior": "Normalize friendly codes, generate unique codes, and permanently reserve codes released by code changes or deletion.",
-      "verification": "After backend setup, verify normalization, collisions including concurrent claims, and non-reuse after link or account deletion.",
+      "behavior": "Generate each code automatically on the backend, keep it immutable for the link lifetime, and permanently reserve codes after link or account deletion.",
+      "verification": "After backend setup, verify client-supplied codes are rejected, generation collisions including concurrent claims are retried safely, destination edits preserve the code, and deleted codes are never reused.",
       "status": "not_started",
       "evidence": ""
     },
@@ -64,7 +74,7 @@
       "area": "redirects",
       "title": "Public redirects reflect current link state",
       "behavior": "Active current codes return a non-cached temporary redirect to the complete validated destination; unavailable codes reveal no owner data.",
-      "verification": "After backend setup, verify active, changed, disabled, deleted, prior, and unknown codes plus destination path, query, fragment, and ignored incoming parameters.",
+      "verification": "After backend setup, verify generated codes for active, disabled, deleted, and unknown links plus destination path, query, fragment, and ignored incoming parameters. Verify destination edits change the redirect target while preserving the short code.",
       "status": "not_started",
       "evidence": ""
     },
@@ -98,7 +108,7 @@
       "category": "functional",
       "description": "An authenticated owner can create and manage links in the dashboard.",
       "steps": [
-        "Create a link with a valid destination and friendly or generated code.",
+        "Create a link with a valid destination and verify the server returns its generated short URL.",
         "Verify its short URL, destination, state, and dates appear in the dashboard.",
         "Edit its destination, deactivate and reactivate it, and verify each state in the interface."
       ],
@@ -109,9 +119,8 @@
       "type": "ui",
       "area": "confirmations",
       "category": "functional",
-      "description": "Code changes and destructive actions clearly warn the user and require explicit confirmation.",
+      "description": "Destructive actions clearly warn the user and require explicit confirmation.",
       "steps": [
-        "Start a code change and verify the old address warning appears before confirmation.",
         "Start link deletion and account deletion, then cancel each and verify data remains unchanged.",
         "Confirm each action and verify the resulting link or account is unavailable."
       ],
